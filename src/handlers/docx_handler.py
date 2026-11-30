@@ -1,12 +1,7 @@
-"""
-Deep-XML Word (.docx) Engine (v4.0).
-Iterates all <w:p> nodes across the entire XML tree (including <w:sdt> content controls,
-tables, lists, and textboxes) while preserving 100% of Run-level <w:rPr> formatting.
-"""
+"""Word document extraction and in-place editing of plain-text paragraphs."""
 
 from __future__ import annotations
 
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Callable
 
@@ -15,11 +10,12 @@ from docx.oxml.ns import qn
 from docx.text.paragraph import Paragraph
 
 from src.detector import AcademicAIDetector
+from src.handlers.base import rewrite_blocks
 from src.humanizer import AcademicHumanizer, HumanizationResult
 
 
 class DocxHandler:
-    """Extracts and rewrites every <w:p> element in the document body without losing formatting."""
+    """Scan body paragraphs, including tables, and preserve complex inline content."""
 
     def __init__(
         self,
@@ -36,64 +32,36 @@ class DocxHandler:
         self.max_workers = max_workers
 
     def collect_all_paragraphs(self, doc: Document) -> list[Paragraph]:
-        all_paragraphs: list[Paragraph] = []
-        seen_p: set[int] = set()
+        paragraphs = (Paragraph(element, doc) for element in doc.element.body.iter(qn("w:p")))
+        return [p for p in paragraphs if p.text.strip()]
 
-        # Walk every <w:p> in body (covers normal paragraphs, tables, SDT content controls, and textboxes)
-        for p_elem in doc.element.body.iter(qn("w:p")):
-            p_id = id(p_elem)
-            if p_id in seen_p:
-                continue
-            p_obj = Paragraph(p_elem, doc)
-            if p_obj.text and p_obj.text.strip():
-                seen_p.add(p_id)
-                all_paragraphs.append(p_obj)
-
-        return all_paragraphs
+    @staticmethod
+    def _can_edit(paragraph: Paragraph) -> bool:
+        # Proportional word redistribution moves superscripts, hyperlinks and field results
+        # onto other words. Edit only regular text runs that share one character style.
+        if any(node.tag in {qn("w:ins"), qn("w:del"), qn("w:sdt")}
+               for node in paragraph._p.iterancestors()):
+            return False
+        if any(child.tag not in {qn("w:pPr"), qn("w:r")} for child in paragraph._p):
+            return False
+        styles = set()
+        for run in paragraph.runs:
+            if any(child.tag not in {qn("w:rPr"), qn("w:t")} for child in run._r):
+                return False
+            if run.font.superscript or run.font.subscript:
+                return False
+            if run.text:
+                styles.add(str(run._r.rPr.xml) if run._r.rPr is not None else "")
+        return len(styles) == 1
 
     @classmethod
     def redistribute_text_across_runs(cls, paragraph: Paragraph, new_text: str) -> None:
-        t_nodes = [
-            elem for elem in paragraph._p.iter(qn("w:t"))
-            if elem.text and len(elem.text) > 0
-        ]
-
-        if not t_nodes:
-            if paragraph.runs:
-                paragraph.runs[0].text = new_text
-            else:
-                paragraph.add_run(new_text)
+        if new_text == paragraph.text or not new_text.strip() or not cls._can_edit(paragraph):
             return
-
-        if len(t_nodes) == 1:
-            t_nodes[0].text = new_text
-            return
-
-        orig_lengths = [len(t.text) for t in t_nodes]
-        total_orig_chars = max(1, sum(orig_lengths))
-        words = new_text.split(" ")
-        total_words = len(words)
-
-        word_cursor = 0
-        cumulative_chars = 0
-
-        for pos, t_node in enumerate(t_nodes):
-            is_last = pos == len(t_nodes) - 1
-            cumulative_chars += orig_lengths[pos]
-
-            if is_last:
-                chunk_words = words[word_cursor:]
-            else:
-                target_end = round((cumulative_chars / total_orig_chars) * total_words)
-                target_end = max(word_cursor, min(total_words, target_end))
-                chunk_words = words[word_cursor:target_end]
-                word_cursor = target_end
-
-            segment = " ".join(chunk_words)
-            if segment and not is_last:
-                segment += " "
-                t_node.set(qn("xml:space"), "preserve")
-            t_node.text = segment
+        text_runs = [run for run in paragraph.runs if run.text]
+        text_runs[0].text = new_text
+        for run in text_runs[1:]:
+            run.text = ""
 
     def extract_blocks(self, input_path: Path) -> list[str]:
         doc = Document(str(input_path))
@@ -130,31 +98,14 @@ class DocxHandler:
 
         doc = Document(str(input_path))
         paragraphs = self.collect_all_paragraphs(doc)
-        total = len(paragraphs)
-        raw_texts = [p.text for p in paragraphs]
-
-        results: list[HumanizationResult | None] = [None] * total
-        completed_count = 0
-
-        with ThreadPoolExecutor(max_workers=self.max_workers) as pool:
-            future_to_idx = {
-                pool.submit(self.humanizer.humanize_paragraph, txt): i
-                for i, txt in enumerate(raw_texts)
-            }
-            for future in future_to_idx:
-                idx = future_to_idx[future]
-                results[idx] = future.result()
-                completed_count += 1
-                if progress_callback:
-                    progress_callback(completed_count, total)
-
-        final_results: list[HumanizationResult] = []
-        for paragraph, res in zip(paragraphs, results):
-            assert res is not None
-            if res.modified:
-                self.redistribute_text_across_runs(paragraph, res.humanized_text)
-            final_results.append(res)
+        results = rewrite_blocks(
+            ((p.text, self._can_edit(p)) for p in paragraphs),
+            self.detector, self.humanizer, self.max_workers, progress_callback,
+        )
+        for paragraph, result in zip(paragraphs, results):
+            if result.modified:
+                self.redistribute_text_across_runs(paragraph, result.humanized_text)
 
         output_path.parent.mkdir(parents=True, exist_ok=True)
         doc.save(str(output_path))
-        return final_results
+        return results

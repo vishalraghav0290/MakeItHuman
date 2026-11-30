@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "doc-humanizer"
 version = "0.1.0"
-description = "A CLI tool to detect and humanize AI-generated text in documents (PDF, DOCX, PPTX)."
+description = "Local prose-style measurements and academic document editing."
 authors = [{ name = "Vishal Raghav" }]
 readme = "README.md"
 requires-python = ">=3.9"
@@ -16,10 +16,13 @@ dependencies = [
     "python-docx>=1.1.0",
     "python-pptx>=0.6.23",
     "rich>=13.0.0",
-    "pymupdf>=1.23.0",
+    "pymupdf>=1.24.0",
     "httpx>=0.24.0",
     "typer>=0.9.0",
 ]
+
+[project.optional-dependencies]
+model = ["onnxruntime>=1.19", "tokenizers>=0.21", "numpy>=1.24", "huggingface-hub>=1.0"]
 
 [project.scripts]
 doc-humanizer = "src.cli:main"

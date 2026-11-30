@@ -1,13 +1,8 @@
-"""
-High-Speed Pixel-Perfect PDF Engine using PyMuPDF (fitz) (v3.0).
-Uses a single persistent scratch page for sub-pixel bounding-box fitting and
-parallelizes paragraph humanization across CPU threads.
-"""
+"""PDF text extraction and conservative replacement within existing block bounds."""
 
 from __future__ import annotations
 
-from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Callable
 
@@ -17,6 +12,7 @@ except ImportError:
     import fitz
 
 from src.detector import AcademicAIDetector
+from src.handlers.base import rewrite_blocks
 from src.humanizer import AcademicHumanizer, HumanizationResult
 
 
@@ -33,10 +29,11 @@ class PDFTextBlock:
     is_italic: bool
     rgb_color: tuple[float, float, float]
     align: int
+    editable: bool = True
 
 
 class PDFHandler:
-    """Fast parallel PDF handler with zero-destruction vector & image preservation."""
+    """Rewrite only text blocks that can be rendered without deleting neighboring content."""
 
     def __init__(
         self,
@@ -106,6 +103,7 @@ class PDFHandler:
             if not lines:
                 continue
 
+            editable = page.rotation == 0
             line_strings: list[str] = []
             font_size_weights: dict[float, int] = {}
             font_sig_weights: dict[tuple[str, int], int] = {}
@@ -113,6 +111,8 @@ class PDFHandler:
             line_y_origins: list[float] = []
 
             for line in lines:
+                if tuple(line.get("dir", (1, 0))) != (1, 0):
+                    editable = False
                 l_bbox = line.get("bbox", (0.0, 0.0, 0.0, 0.0))
                 line_y_origins.append(float(l_bbox[1]))
                 span_texts: list[str] = []
@@ -121,6 +121,8 @@ class PDFHandler:
                     txt = span.get("text", "")
                     if not txt:
                         continue
+                    if span.get("alpha", 255) != 255 or int(span.get("flags", 0)) & 1:
+                        editable = False
                     span_texts.append(txt)
                     w = len(txt.strip()) or 1
                     sz = round(float(span.get("size", 10.5)), 2)
@@ -135,7 +137,9 @@ class PDFHandler:
                 joined_line = "".join(span_texts).strip()
                 if joined_line:
                     if line_strings and line_strings[-1].endswith("-") and not line_strings[-1].endswith("--"):
-                        line_strings[-1] = line_strings[-1][:-1] + joined_line
+                        # A line-ending hyphen can be part of a technical term.
+                        editable = False
+                        line_strings[-1] += joined_line
                     else:
                         line_strings.append(joined_line)
 
@@ -181,6 +185,8 @@ class PDFHandler:
                     is_italic=is_italic,
                     rgb_color=self._srgb_int_to_floats(dominant_color),
                     align=align,
+                    editable=(editable and len(font_size_weights) == 1 and
+                              len(font_sig_weights) == 1 and len(color_weights) == 1),
                 )
             )
 
@@ -203,44 +209,46 @@ class PDFHandler:
             return "\n".join(self.extract_blocks(self.file_path))
         raise AttributeError("No file_path provided at initialization")
 
-    def _insert_fitted_text(
-        self,
-        page: fitz.Page,
-        scratch_doc: fitz.Document,
-        block: PDFTextBlock,
-        new_text: str,
-    ) -> None:
-        rect = fitz.Rect(block.bbox)
-        target_rect = fitz.Rect(rect.x0, rect.y0, rect.x1 + 1.2, rect.y1 + 1.8)
-
-        deltas = [0.0, -0.10, 0.10, -0.20, -0.35, -0.50, -0.75, -1.00, -1.25]
-        candidate_sizes = [round(block.font_size + d, 2) for d in deltas if block.font_size + d >= 5.5]
-
-        best_size = candidate_sizes[-1]
-        scratch_page = scratch_doc[0]
-
-        for sz in candidate_sizes:
-            shape = scratch_page.new_shape()
-            rc = shape.insert_textbox(
-                target_rect,
-                new_text,
-                fontsize=sz,
-                fontname=block.font_code,
-                color=block.rgb_color,
-                align=block.align,
-            )
-            if rc >= 0:
-                best_size = sz
+    @staticmethod
+    def _fitted_shape(page: fitz.Page, block: PDFTextBlock, new_text: str):
+        """Build a complete replacement before scheduling deletion of the original."""
+        if not new_text.strip() or not all(32 <= ord(char) <= 126 for char in new_text):
+            # The replacement fonts are Base-14 fonts, with limited glyph coverage.
+            return None
+        bounds = fitz.Rect(block.bbox)
+        if bounds.is_empty or not page.rect.contains(bounds):
+            return None
+        for delta in (0.0, -0.1, -0.2, -0.35, -0.5, -0.75, -1.0, -1.25):
+            size = round(block.font_size + delta, 2)
+            if size < 5.5:
                 break
+            if any(fitz.get_text_length(word, fontname=block.font_code, fontsize=size) > bounds.width
+                   for word in new_text.split()):
+                continue
+            shape = page.new_shape()
+            remaining = shape.insert_textbox(
+                bounds, new_text, fontsize=size, fontname=block.font_code,
+                color=block.rgb_color, align=block.align,
+            )
+            if remaining >= 0:
+                return shape
+        return None
 
-        page.insert_textbox(
-            target_rect,
-            new_text,
-            fontsize=best_size,
-            fontname=block.font_code,
-            color=block.rgb_color,
-            align=block.align,
-        )
+    def _editable_page_blocks(self, page: fitz.Page, page_index: int) -> list[PDFTextBlock]:
+        blocks = self._extract_page_blocks(page, page_index)
+        annotations = list(page.annots() or ())
+        # apply_redactions() would also apply any pending redaction made by the author.
+        has_redactions = any(a.type[0] == fitz.PDF_ANNOT_REDACT for a in annotations)
+        protected = [a.rect for a in annotations] + [link["from"] for link in page.get_links()]
+        bounds = [fitz.Rect(b.bbox) for b in blocks]
+        for index, block in enumerate(blocks):
+            overlaps = any(
+                index != other and bounds[index].intersects(rect)
+                for other, rect in enumerate(bounds)
+            )
+            if has_redactions or overlaps or any(bounds[index].intersects(rect) for rect in protected):
+                block.editable = False
+        return blocks
 
     def process_document(
         self,
@@ -252,62 +260,48 @@ class PDFHandler:
             self.humanizer = AcademicHumanizer(detector=self.detector)
 
         doc = fitz.open(str(input_path))
-        scratch_doc = fitz.open()
-        scratch_doc.new_page(width=1200, height=1600)
-
         try:
-            all_page_blocks: list[tuple[int, PDFTextBlock]] = []
-            for page_idx in range(len(doc)):
-                for b in self._extract_page_blocks(doc[page_idx], page_idx):
-                    all_page_blocks.append((page_idx, b))
+            blocks = [
+                block for page_index, page in enumerate(doc)
+                for block in self._editable_page_blocks(page, page_index)
+            ]
+            results = rewrite_blocks(
+                ((block.text, block.editable) for block in blocks),
+                self.detector, self.humanizer, self.max_workers, progress_callback,
+            )
+            by_page: dict[int, list[int]] = {}
+            for index, block in enumerate(blocks):
+                if results[index].modified:
+                    by_page.setdefault(block.page_index, []).append(index)
 
-            total = len(all_page_blocks)
-            results: list[HumanizationResult | None] = [None] * total
-            completed_count = 0
-
-            with ThreadPoolExecutor(max_workers=self.max_workers) as pool:
-                future_to_idx = {
-                    pool.submit(self.humanizer.humanize_paragraph, b.text): i
-                    for i, (_, b) in enumerate(all_page_blocks)
-                }
-                for future in future_to_idx:
-                    idx = future_to_idx[future]
-                    results[idx] = future.result()
-                    completed_count += 1
-                    if progress_callback:
-                        progress_callback(completed_count, total)
-
-            redactions_by_page: dict[int, list[tuple[PDFTextBlock, str]]] = {}
-            final_results: list[HumanizationResult] = []
-
-            for (page_idx, block), res in zip(all_page_blocks, results):
-                assert res is not None
-                final_results.append(res)
-                if res.modified:
-                    redactions_by_page.setdefault(page_idx, []).append(
-                        (block, res.humanized_text)
-                    )
-
-            for page_idx, modifications in redactions_by_page.items():
-                page = doc[page_idx]
-                for block, _ in modifications:
-                    r = fitz.Rect(block.bbox)
-                    safe_redact_rect = fitz.Rect(r.x0, r.y0 + 0.3, r.x1, r.y1 - 0.3)
-                    page.add_redact_annot(safe_redact_rect, fill=False)
-
+            for page_index, indexes in by_page.items():
+                page = doc[page_index]
+                replacements = []
+                for index in indexes:
+                    block, result = blocks[index], results[index]
+                    shape = self._fitted_shape(page, block, result.humanized_text)
+                    if shape is None:
+                        results[index] = replace(
+                            result, humanized_text=result.original_text,
+                            after_metrics=result.before_metrics, modified=False,
+                        )
+                    else:
+                        replacements.append((block, shape))
+                if not replacements:
+                    continue
+                for block, _ in replacements:
+                    page.add_redact_annot(fitz.Rect(block.bbox), fill=False)
                 page.apply_redactions(
                     images=fitz.PDF_REDACT_IMAGE_NONE,
-                    graphics=getattr(fitz, "PDF_REDACT_LINE_ART_NONE", 0),
+                    graphics=fitz.PDF_REDACT_LINE_ART_NONE,
                 )
-
-                for block, new_text in modifications:
-                    self._insert_fitted_text(page, scratch_doc, block, new_text)
+                for _, shape in replacements:
+                    shape.commit()
 
             output_path.parent.mkdir(parents=True, exist_ok=True)
             doc.save(str(output_path), garbage=3, deflate=True)
-            return final_results
+            return results
         finally:
-            scratch_doc.close()
             doc.close()
 
     def process_and_save(self, output_path: Path, transform_func: Callable[[str], str]) -> None:
