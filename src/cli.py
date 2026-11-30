@@ -18,14 +18,14 @@ from rich.progress import (
 )
 from rich.table import Table
 
-from src.detector import AcademicAIDetector, DetectionMetrics
+from src.detector import AcademicAIDetector
 from src.handlers.docx_handler import DocxHandler
 from src.handlers.pdf_handler import PDFHandler
 from src.humanizer import AcademicHumanizer, HumanizationResult
 
 app = typer.Typer(
     name="doc-humanizer",
-    help="Turnitin-Calibrated Academic AI Scorer & Dense Clause-Mutating Humanizer.",
+    help="Inspect English prose and revise academic documents locally.",
     add_completion=False,
 )
 console = Console()
@@ -53,38 +53,39 @@ def _validate_paths(input_path: Path, output_path: Path | None = None) -> tuple[
         )
         raise typer.Exit(code=1)
 
+    if resolved_out.resolve() == input_path.resolve() or (resolved_out.exists() and resolved_out.samefile(input_path)):
+        raise typer.BadParameter("Choose an output path different from the input.")
     return in_ext, resolved_out
-
-
-def _format_risk_color(ai_prob: float, threshold: float = 15.0) -> str:
-    if ai_prob <= threshold:
-        return f"[bold green]{ai_prob:.1f}% (*)[/bold green]"
-    if ai_prob < 25.0:
-        return f"[bold yellow]{ai_prob:.1f}%[/bold yellow]"
-    return f"[bold red]{ai_prob:.1f}%[/bold red]"
 
 
 @app.command("scan")
 def scan_command(
     input_path: Annotated[Path, typer.Argument(help="Path to .pdf or .docx file to scan.")],
-    threshold: Annotated[float, typer.Option("--threshold", "-t")] = 15.0,
+    threshold: Annotated[float, typer.Option("--threshold", "-t", min=0, max=100, help="Local phrase coverage threshold, in percent.")] = 15.0,
+    model_dir: Annotated[Optional[Path], typer.Option("--hc3-model", help="Local HC3 ONNX model directory.")] = None,
 ) -> None:
-    """Scan a .pdf or .docx document and report Turnitin-calibrated AI probability."""
+    """Measure local phrase coverage in eligible prose."""
     ext, _ = _validate_paths(input_path)
     detector = AcademicAIDetector()
     handler = DocxHandler(detector) if ext == ".docx" else PDFHandler(detector)
     blocks = handler.extract_blocks(input_path)
     doc_metrics = detector.score_document(blocks)
 
-    table = Table(title=f"Turnitin Diagnostic Report: {input_path.name}", header_style="bold magenta")
+    table = Table(title=f"Local style report: {input_path.name}", header_style="bold magenta")
     table.add_column("Metric", style="bold")
     table.add_column("Score / Value", justify="right")
-    table.add_row("Turnitin Overall AI Score", _format_risk_color(doc_metrics.ai_probability, threshold))
-    table.add_row("Cyan Channel (Generative AI)", f"[cyan]{doc_metrics.cyan_ai_score:.1f}%[/cyan]")
-    table.add_row("Purple Channel (Paraphrased AI)", f"[magenta]{doc_metrics.purple_paraphrase_score:.1f}%[/magenta]")
-    table.add_row("Burstiness (CV + Lag-1 Delta)", f"{doc_metrics.burstiness:.3f}")
-    table.add_row("Perplexity Proxy (Surprisal)", f"{doc_metrics.perplexity_proxy:.2f}")
-    table.add_row("Total Prose Words Analyzed", str(doc_metrics.word_count))
+    table.add_row("Words matching listed phrases", f"{doc_metrics.matched_word_count} / {doc_metrics.word_count}")
+    coverage = f"{doc_metrics.style_score:.1f}%" if doc_metrics.has_prose else "N/A"
+    table.add_row("Phrase coverage", coverage, style="yellow" if doc_metrics.style_score > threshold else None)
+    table.add_row("Matched phrases", ", ".join(doc_metrics.flagged_phrases) or "None")
+    if model_dir is not None:
+        from src.model_score import score_hc3
+        try:
+            score, windows = score_hc3(doc_metrics.text, model_dir)
+        except ValueError as exc:
+            raise typer.BadParameter(str(exc), param_hint="--hc3-model") from exc
+        table.add_row("HC3 ChatGPT class score (0–1)", f"{score:.4f}" if score is not None else "N/A")
+        table.add_row("Model windows", str(windows))
     console.print(table)
 
 
@@ -95,12 +96,14 @@ def humanize_command(
         Optional[Path],
         typer.Option("--output", "-o", help="Output path (defaults to <name>_humanized.<ext>)."),
     ] = None,
-    threshold: Annotated[float, typer.Option("--threshold", "-t")] = 15.0,
-    max_loops: Annotated[int, typer.Option("--max-loops", "-l")] = 4,
+    threshold: Annotated[float, typer.Option("--threshold", "-t", min=0, max=100, help="Local phrase coverage threshold, in percent.")] = 15.0,
+    max_loops: Annotated[int, typer.Option("--max-loops", "-l", min=0, help="Maximum candidate evaluations per paragraph.")] = 4,
     style: Annotated[str, typer.Option("--style", "-s")] = "academic",
 ) -> None:
-    """Humanize all non-heading prose blocks in a .pdf or .docx document with 100% layout parity."""
+    """Apply conservative edits to a PDF or DOCX."""
     ext, resolved_output = _validate_paths(input_path, output_path)
+    if style != "academic":
+        raise typer.BadParameter("The supported style is academic.", param_hint="--style")
     detector = AcademicAIDetector()
     humanizer = AcademicHumanizer(
         detector=detector,
@@ -120,7 +123,7 @@ def humanize_command(
         TimeElapsedColumn(),
         console=console,
     ) as progress:
-        task_id = progress.add_task("Mutating N-grams & clause structures...", total=1)
+        task_id = progress.add_task("Reviewing prose...", total=1)
 
         def _update_bar(completed: int, total: int) -> None:
             progress.update(task_id, total=max(1, total), completed=completed)
@@ -132,16 +135,16 @@ def humanize_command(
         )
 
     before_doc = detector.score_document([r.original_text for r in results])
-    after_doc = detector.score_document([r.humanized_text for r in results])
+    after_doc = detector.score_document(handler.extract_blocks(resolved_output))
     modified_count = sum(1 for r in results if r.modified)
 
     table = Table(title="Before vs. After Telemetry", header_style="bold cyan")
     table.add_column("Metric", style="bold white")
     table.add_column("Before", justify="right")
     table.add_column("After", justify="right")
-    table.add_row("Overall AI Score", _format_risk_color(before_doc.ai_probability, threshold), _format_risk_color(after_doc.ai_probability, threshold))
-    table.add_row("Burstiness", f"{before_doc.burstiness:.3f}", f"{after_doc.burstiness:.3f}")
-    table.add_row("Perplexity Proxy", f"{before_doc.perplexity_proxy:.1f}", f"{after_doc.perplexity_proxy:.1f}")
+    table.add_row("Matched phrase coverage", f"{before_doc.style_score:.1f}%" if before_doc.has_prose else "N/A", f"{after_doc.style_score:.1f}%" if after_doc.has_prose else "N/A")
+    table.add_row("Burstiness", f"{before_doc.burstiness:.3f}" if before_doc.sentence_count > 1 else "N/A", f"{after_doc.burstiness:.3f}" if after_doc.sentence_count > 1 else "N/A")
+    table.add_row("Distinct tokens (%)", f"{before_doc.perplexity_proxy:.1f}", f"{after_doc.perplexity_proxy:.1f}")
     table.add_row("Active Rewrites", f"{len(results)} total blocks", f"[bold green]{modified_count} / {len(results)} rewritten[/bold green]")
     console.print(table)
 

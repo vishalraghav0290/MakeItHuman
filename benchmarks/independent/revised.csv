@@ -1,0 +1,13 @@
+id,label,source_words,changed,local_before,local_after,hc3_source,hc3_rewrite
+P18-1001-historical,historical,150,0,0.7,0.7,0.041081,0.041081
+P18-1001-generated,generated,124,0,1.6,1.6,0.000897,0.000897
+P18-1002-historical,historical,143,0,0.0,0.0,0.007870,0.007870
+P18-1002-generated,generated,128,0,0.0,0.0,0.001510,0.001510
+P18-1003-historical,historical,107,0,3.7,3.7,0.000954,0.000954
+P18-1003-generated,generated,124,0,0.0,0.0,0.004081,0.004081
+P18-1004-historical,historical,150,1,2.7,0.7,0.000383,0.000374
+P18-1004-generated,generated,122,0,0.0,0.0,0.000997,0.000997
+P18-1005-historical,historical,135,1,4.4,3.7,0.002409,0.003228
+P18-1005-generated,generated,118,0,0.0,0.0,0.008410,0.008410
+P18-1006-historical,historical,117,0,1.7,1.7,0.007194,0.007194
+P18-1006-generated,generated,122,0,0.0,0.0,0.008698,0.008698

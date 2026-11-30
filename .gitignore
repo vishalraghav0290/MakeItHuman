@@ -42,3 +42,8 @@ uv.lock
 *.pdf
 !tests/**
 *_humanized.*
+
+hc3-model/
+
+__pycache__/
+*.py[cod]
