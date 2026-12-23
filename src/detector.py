@@ -205,7 +205,10 @@ class AcademicAIDetector:
         text = "\n\n".join(prose)
         tokens = self.tokenize(text)
         sentences = self.split_sentences(text)
-        matched_count, phrases = self._matched_words(text)
+        # A wrapped line may continue a phrase. A new paragraph cannot.
+        counts = [self._matched_words(block) for block in prose]
+        matched_count = sum(count for count, _ in counts)
+        phrases = list(dict.fromkeys(phrase for _, matches in counts for phrase in matches))
         coverage = round(100 * matched_count / len(tokens), 1) if tokens else 0.0
         burstiness, _ = self.calculate_burstiness_and_pacing(sentences)
         symmetry = self.calculate_syntactic_symmetry(sentences)
