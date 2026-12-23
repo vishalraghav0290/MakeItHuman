@@ -1,0 +1,92 @@
+{
+  "P18-1001.pdf": {
+    "pages": 11,
+    "blocks": 216,
+    "rewritten": 0,
+    "suggested_blocks": 3,
+    "unchanged_pages_pixel_checked": 11,
+    "original": {
+      "windows": 19,
+      "experimental_average": 2e-06
+    },
+    "saved": {
+      "windows": 19,
+      "experimental_average": 2e-06
+    }
+  },
+  "P18-1002.pdf": {
+    "pages": 11,
+    "blocks": 214,
+    "rewritten": 0,
+    "suggested_blocks": 1,
+    "unchanged_pages_pixel_checked": 11,
+    "original": {
+      "windows": 20,
+      "experimental_average": 2e-06
+    },
+    "saved": {
+      "windows": 20,
+      "experimental_average": 2e-06
+    }
+  },
+  "P18-1003.pdf": {
+    "pages": 11,
+    "blocks": 228,
+    "rewritten": 0,
+    "suggested_blocks": 0,
+    "unchanged_pages_pixel_checked": 11,
+    "original": {
+      "windows": 22,
+      "experimental_average": 0.0
+    },
+    "saved": {
+      "windows": 22,
+      "experimental_average": 0.0
+    }
+  },
+  "P18-1004.pdf": {
+    "pages": 12,
+    "blocks": 246,
+    "rewritten": 0,
+    "suggested_blocks": 3,
+    "unchanged_pages_pixel_checked": 12,
+    "original": {
+      "windows": 22,
+      "experimental_average": 1e-06
+    },
+    "saved": {
+      "windows": 22,
+      "experimental_average": 1e-06
+    }
+  },
+  "P18-1005.pdf": {
+    "pages": 10,
+    "blocks": 159,
+    "rewritten": 0,
+    "suggested_blocks": 13,
+    "unchanged_pages_pixel_checked": 10,
+    "original": {
+      "windows": 18,
+      "experimental_average": 2e-06
+    },
+    "saved": {
+      "windows": 18,
+      "experimental_average": 2e-06
+    }
+  },
+  "P18-1006.pdf": {
+    "pages": 10,
+    "blocks": 198,
+    "rewritten": 0,
+    "suggested_blocks": 5,
+    "unchanged_pages_pixel_checked": 10,
+    "original": {
+      "windows": 19,
+      "experimental_average": 1e-06
+    },
+    "saved": {
+      "windows": 19,
+      "experimental_average": 1e-06
+    }
+  }
+}

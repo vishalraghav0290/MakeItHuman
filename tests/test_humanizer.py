@@ -44,10 +44,18 @@ class RewriteTests(unittest.TestCase):
             "(title (draft): in order to test)", "[utilize 2020]", "$x_{utilize} = 2$",
             "`utilize`", "{utilize}", "10.1234/utilize", "https://example.org/utilize",
             "to_utilize", "non-utilize", "IN ORDER TO", "In Order To", "__LOCK_0__",
-            "Lab’s-utilize", "Utilize_v2",
+            "Lab’s-utilize", "Utilize_v2", "utilize@example.org", "utilize.py",
+            "utilize()+utilize(data)", "args.utilize", "ID=utilize", "bin/utilize",
+            r"\utilize", r"\(x = utilize + y\)", r"\[utilize + x\]",
         ]
         source = "We utilize the following labels exactly as printed: " + "; ".join(literals) + "."
         self.assertEqual(self.rewriter.humanize(source), source.replace("We utilize", "We use"))
+
+    def test_rewrite_does_not_change_the_claim_or_negation(self):
+        text = "Despite the fact that we made use of 30 samples, we did not utilise the third batch [5]."
+        expected = "Although we used 30 samples, we did not use the third batch [5]."
+        self.assertEqual(self.rewriter.humanize(text), expected)
+        self.assertEqual(self.rewriter.humanize(expected), expected)
 
     def test_citation_entries_and_incomplete_quotes(self):
         for source in (

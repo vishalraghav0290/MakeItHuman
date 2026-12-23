@@ -23,6 +23,24 @@ PLAIN_FORMS = {
     "on a daily basis": "daily",
     "on a weekly basis": "weekly",
     "on a monthly basis": "monthly",
+    "in the majority of cases": "in most cases",
+    "in the absence of": "without",
+    "in the vicinity of": "near",
+    "as a consequence of": "because of",
+    "despite the fact that": "although",
+    "in spite of the fact that": "although",
+    "in comparison with": "compared with",
+    "in comparison to": "compared to",
+    "make use of": "use",
+    "makes use of": "uses",
+    "making use of": "using",
+    "made use of": "used",
+    "at this point in time": "now",
+    "on an annual basis": "annually",
+    "utilise": "use",
+    "utilises": "uses",
+    "utilised": "used",
+    "utilising": "using",
     "utilize": "use",
     "utilizes": "uses",
     "utilized": "used",
@@ -34,14 +52,18 @@ PLAIN_FORMS = {
 TOKENS = re.compile(
     r"(?P<opaque>"
     r"https?://\S+|www\.\S+|\b10\.\d{4,9}/\S+"
+    # Consume the whole identifier before a word inside it can match.
+    r"|(?<![\w.+%-])[\w.+%-]+@[\w.-]+\.\w+|\b\w+(?:\.[\w-]+)+"
+    r"|\\[a-zA-Z]+|\\\(.*?(?:\\\)|\Z)|\\\[.*?(?:\\\]|\Z)"
+    r"|\b\w+=[^\s,;]+|\b\w+(?=\()"
     r"|`{3}.*?(?:`{3}|\Z)|`[^`]*(?:`|\Z)"
     r"|\$\$.*?(?:\$\$|\Z)|(?<!\\)\$(?:\\.|[^$])*(?:\$|\Z)"
     r'|"[^"]*(?:"|\Z)|“[^”]*(?:”|\Z)|«[^»]*(?:»|\Z)'
     r"|‘.*?(?:’(?!\w)|\Z)|(?<!\w)'.*?(?:'(?!\w)|\Z)"
     r")|(?P<open>[(\[{])|(?P<close>[)\]}])"
-    r"|(?P<phrase>(?<![\w'’/-])(?:"
+    r"|(?P<phrase>(?<![\w'’/@\\=-])(?:"
     + "|".join(r"[ \t]+".join(map(re.escape, phrase.split())) for phrase in PLAIN_FORMS)
-    + r")(?![\w'’/-]))",
+    + r")(?![\w'’/@\\=-]|\.\w))",
     re.IGNORECASE | re.DOTALL,
 )
 REFERENCE_ENTRY = re.compile(r"^\s*(?:\[\d+\]\s+|(?:\d+\.\s+)?[\w’'-]+,\s+[A-Z]\.)")

@@ -4,12 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "doc-humanizer"
-version = "0.1.0"
+version = "0.2.0"
 description = "Local prose-style measurements and academic document editing."
 authors = [{ name = "Vishal Raghav" }]
 readme = "README.md"
 requires-python = ">=3.9"
 dependencies = [
+    "numpy>=1.24",
     "click>=8.1.0",
     "pypdf>=4.0.0",
     "reportlab>=4.0.0",
@@ -22,7 +23,8 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-model = ["onnxruntime>=1.19", "tokenizers>=0.21", "numpy>=1.24", "huggingface-hub>=1.0"]
+benchmark = ["scikit-learn>=1.4", "torch>=2.2"]
+model = ["onnxruntime>=1.19", "tokenizers>=0.21", "huggingface-hub>=1.0"]
 
 [project.scripts]
 doc-humanizer = "src.cli:main"
@@ -30,3 +32,6 @@ doc-humanizer = "src.cli:main"
 [tool.setuptools]
 packages = ["src", "src.handlers"]
 
+
+[tool.setuptools.package-data]
+src = ["abstract_v1.npz"]

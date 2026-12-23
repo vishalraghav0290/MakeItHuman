@@ -1,0 +1,519 @@
+{
+  "train_pairs": 4797,
+  "validation_pairs": 600,
+  "sets": {
+    "AI-Generated ChatGPT": {
+      "pairs": 72,
+      "excluded_pairs": 0,
+      "human_edits": 9,
+      "machine_edits": 0,
+      "marker_changes": 0,
+      "original": {
+        "strong_human": 0,
+        "strong_machine": 59,
+        "inconclusive": 26,
+        "long_texts": 0,
+        "mean_machine_score": 0.95587,
+        "combined": {
+          "accuracy": 0.97222,
+          "auc": 0.98997,
+          "false_positives": 2,
+          "false_negatives": 2
+        }
+      },
+      "edited": {
+        "strong_human": 0,
+        "strong_machine": 59,
+        "inconclusive": 26,
+        "long_texts": 0,
+        "mean_machine_score": 0.95587,
+        "combined": {
+          "accuracy": 0.97222,
+          "auc": 0.98997,
+          "false_positives": 2,
+          "false_negatives": 2
+        }
+      },
+      "tfidf": {
+        "accuracy": 0.95139,
+        "auc": 0.99363,
+        "false_positives": 7,
+        "false_negatives": 0
+      },
+      "mlp": {
+        "accuracy": 0.96528,
+        "auc": 0.9919,
+        "false_positives": 2,
+        "false_negatives": 3
+      },
+      "cnn": {
+        "accuracy": 0.84722,
+        "auc": 0.94927,
+        "false_positives": 11,
+        "false_negatives": 11
+      }
+    },
+    "AI-Generated Gemini": {
+      "pairs": 72,
+      "excluded_pairs": 0,
+      "human_edits": 9,
+      "machine_edits": 13,
+      "marker_changes": 0,
+      "original": {
+        "strong_human": 0,
+        "strong_machine": 62,
+        "inconclusive": 23,
+        "long_texts": 0,
+        "mean_machine_score": 0.97596,
+        "combined": {
+          "accuracy": 0.97917,
+          "auc": 0.99614,
+          "false_positives": 2,
+          "false_negatives": 1
+        }
+      },
+      "edited": {
+        "strong_human": 0,
+        "strong_machine": 62,
+        "inconclusive": 23,
+        "long_texts": 0,
+        "mean_machine_score": 0.97737,
+        "combined": {
+          "accuracy": 0.97917,
+          "auc": 0.99614,
+          "false_positives": 2,
+          "false_negatives": 1
+        }
+      },
+      "tfidf": {
+        "accuracy": 0.94444,
+        "auc": 0.99016,
+        "false_positives": 7,
+        "false_negatives": 1
+      },
+      "mlp": {
+        "accuracy": 0.97222,
+        "auc": 0.99865,
+        "false_positives": 2,
+        "false_negatives": 2
+      },
+      "cnn": {
+        "accuracy": 0.86111,
+        "auc": 0.95409,
+        "false_positives": 11,
+        "false_negatives": 9
+      }
+    },
+    "AI-Assisted ChatGPT": {
+      "pairs": 72,
+      "excluded_pairs": 0,
+      "human_edits": 9,
+      "machine_edits": 2,
+      "marker_changes": 0,
+      "original": {
+        "strong_human": 0,
+        "strong_machine": 30,
+        "inconclusive": 40,
+        "long_texts": 0,
+        "mean_machine_score": 0.57747
+      },
+      "edited": {
+        "strong_human": 0,
+        "strong_machine": 30,
+        "inconclusive": 40,
+        "long_texts": 0,
+        "mean_machine_score": 0.57747
+      }
+    },
+    "AI-Assisted Gemini": {
+      "pairs": 72,
+      "excluded_pairs": 0,
+      "human_edits": 9,
+      "machine_edits": 7,
+      "marker_changes": 0,
+      "original": {
+        "strong_human": 0,
+        "strong_machine": 28,
+        "inconclusive": 38,
+        "long_texts": 0,
+        "mean_machine_score": 0.57447
+      },
+      "edited": {
+        "strong_human": 0,
+        "strong_machine": 28,
+        "inconclusive": 38,
+        "long_texts": 0,
+        "mean_machine_score": 0.57435
+      }
+    },
+    "acl_earlier": {
+      "pairs": 6,
+      "excluded_pairs": 0,
+      "human_edits": 2,
+      "machine_edits": 0,
+      "marker_changes": 0,
+      "original": {
+        "strong_human": 0,
+        "strong_machine": 0,
+        "inconclusive": 0,
+        "long_texts": 0,
+        "mean_machine_score": 0.0,
+        "combined": {
+          "accuracy": 0.5,
+          "auc": 0.11111,
+          "false_positives": 0,
+          "false_negatives": 6
+        }
+      },
+      "edited": {
+        "strong_human": 0,
+        "strong_machine": 0,
+        "inconclusive": 0,
+        "long_texts": 0,
+        "mean_machine_score": 0.0,
+        "combined": {
+          "accuracy": 0.5,
+          "auc": 0.11111,
+          "false_positives": 0,
+          "false_negatives": 6
+        }
+      },
+      "tfidf": {
+        "accuracy": 0.5,
+        "auc": 0.0,
+        "false_positives": 0,
+        "false_negatives": 6
+      },
+      "mlp": {
+        "accuracy": 0.5,
+        "auc": 0.13889,
+        "false_positives": 0,
+        "false_negatives": 6
+      },
+      "cnn": {
+        "accuracy": 0.5,
+        "auc": 0.11111,
+        "false_positives": 0,
+        "false_negatives": 6
+      },
+      "hc3": {
+        "accuracy": 0.5,
+        "auc": 0.5,
+        "false_positives": 0,
+        "false_negatives": 6
+      }
+    },
+    "acl_new": {
+      "pairs": 12,
+      "excluded_pairs": 0,
+      "human_edits": 0,
+      "machine_edits": 3,
+      "marker_changes": 0,
+      "original": {
+        "strong_human": 0,
+        "strong_machine": 0,
+        "inconclusive": 0,
+        "long_texts": 0,
+        "mean_machine_score": 0.0,
+        "combined": {
+          "accuracy": 0.5,
+          "auc": 0.20139,
+          "false_positives": 0,
+          "false_negatives": 12
+        }
+      },
+      "edited": {
+        "strong_human": 0,
+        "strong_machine": 0,
+        "inconclusive": 0,
+        "long_texts": 0,
+        "mean_machine_score": 0.0,
+        "combined": {
+          "accuracy": 0.5,
+          "auc": 0.20139,
+          "false_positives": 0,
+          "false_negatives": 12
+        }
+      },
+      "tfidf": {
+        "accuracy": 0.5,
+        "auc": 0.04861,
+        "false_positives": 0,
+        "false_negatives": 12
+      },
+      "mlp": {
+        "accuracy": 0.5,
+        "auc": 0.25694,
+        "false_positives": 0,
+        "false_negatives": 12
+      },
+      "cnn": {
+        "accuracy": 0.5,
+        "auc": 0.20833,
+        "false_positives": 0,
+        "false_negatives": 12
+      },
+      "hc3": {
+        "accuracy": 0.54167,
+        "auc": 0.70139,
+        "false_positives": 0,
+        "false_negatives": 11
+      }
+    },
+    "peer_reviews": {
+      "pairs": 563,
+      "excluded_pairs": 23,
+      "human_edits": 41,
+      "machine_edits": 77,
+      "marker_changes": 0,
+      "original": {
+        "strong_human": 0,
+        "strong_machine": 86,
+        "inconclusive": 128,
+        "long_texts": 404,
+        "mean_machine_score": 0.33202,
+        "combined": {
+          "accuracy": 0.66341,
+          "auc": 0.98695,
+          "false_positives": 0,
+          "false_negatives": 379
+        }
+      },
+      "edited": {
+        "strong_human": 0,
+        "strong_machine": 86,
+        "inconclusive": 129,
+        "long_texts": 404,
+        "mean_machine_score": 0.33396,
+        "combined": {
+          "accuracy": 0.66341,
+          "auc": 0.98678,
+          "false_positives": 0,
+          "false_negatives": 379
+        }
+      },
+      "tfidf": {
+        "accuracy": 0.79307,
+        "auc": 0.99657,
+        "false_positives": 0,
+        "false_negatives": 233
+      },
+      "mlp": {
+        "accuracy": 0.68739,
+        "auc": 0.98724,
+        "false_positives": 0,
+        "false_negatives": 352
+      },
+      "cnn": {
+        "accuracy": 0.61723,
+        "auc": 0.95902,
+        "false_positives": 0,
+        "false_negatives": 431
+      }
+    },
+    "scihra": {
+      "pairs": 288,
+      "excluded_pairs": 12,
+      "human_edits": 18,
+      "machine_edits": 32,
+      "marker_changes": 0,
+      "original": {
+        "strong_human": 2,
+        "strong_machine": 283,
+        "inconclusive": 12,
+        "long_texts": 0,
+        "mean_machine_score": 0.99407,
+        "combined": {
+          "accuracy": 0.99306,
+          "auc": 0.99978,
+          "false_positives": 3,
+          "false_negatives": 1
+        }
+      },
+      "edited": {
+        "strong_human": 2,
+        "strong_machine": 283,
+        "inconclusive": 12,
+        "long_texts": 0,
+        "mean_machine_score": 0.99407,
+        "combined": {
+          "accuracy": 0.99306,
+          "auc": 0.99978,
+          "false_positives": 3,
+          "false_negatives": 1
+        }
+      },
+      "tfidf": {
+        "accuracy": 0.98785,
+        "auc": 0.99858,
+        "false_positives": 2,
+        "false_negatives": 5
+      },
+      "mlp": {
+        "accuracy": 0.99132,
+        "auc": 0.99969,
+        "false_positives": 3,
+        "false_negatives": 2
+      },
+      "cnn": {
+        "accuracy": 0.9809,
+        "auc": 0.99832,
+        "false_positives": 7,
+        "false_negatives": 4
+      }
+    },
+    "arxiv": {
+      "pairs": 300,
+      "excluded_pairs": 0,
+      "human_edits": 30,
+      "machine_edits": 45,
+      "marker_changes": 0,
+      "original": {
+        "strong_human": 0,
+        "strong_machine": 299,
+        "inconclusive": 4,
+        "long_texts": 7,
+        "mean_machine_score": 0.9966,
+        "combined": {
+          "accuracy": 0.99833,
+          "auc": 0.99991,
+          "false_positives": 0,
+          "false_negatives": 1
+        }
+      },
+      "edited": {
+        "strong_human": 0,
+        "strong_machine": 299,
+        "inconclusive": 4,
+        "long_texts": 7,
+        "mean_machine_score": 0.9966,
+        "combined": {
+          "accuracy": 0.99833,
+          "auc": 0.99991,
+          "false_positives": 0,
+          "false_negatives": 1
+        }
+      },
+      "tfidf": {
+        "accuracy": 0.99333,
+        "auc": 0.99976,
+        "false_positives": 0,
+        "false_negatives": 4
+      },
+      "mlp": {
+        "accuracy": 0.99833,
+        "auc": 0.99991,
+        "false_positives": 0,
+        "false_negatives": 1
+      },
+      "cnn": {
+        "accuracy": 0.99167,
+        "auc": 0.99979,
+        "false_positives": 4,
+        "false_negatives": 1
+      }
+    },
+    "arxiv_davinci": {
+      "pairs": 300,
+      "excluded_pairs": 0,
+      "human_edits": 30,
+      "machine_edits": 70,
+      "marker_changes": 0,
+      "original": {
+        "strong_human": 0,
+        "strong_machine": 14,
+        "inconclusive": 45,
+        "long_texts": 7,
+        "mean_machine_score": 0.09981,
+        "combined": {
+          "accuracy": 0.54667,
+          "auc": 0.83452,
+          "false_positives": 0,
+          "false_negatives": 272
+        }
+      },
+      "edited": {
+        "strong_human": 0,
+        "strong_machine": 14,
+        "inconclusive": 46,
+        "long_texts": 7,
+        "mean_machine_score": 0.10267,
+        "combined": {
+          "accuracy": 0.55,
+          "auc": 0.83387,
+          "false_positives": 0,
+          "false_negatives": 270
+        }
+      },
+      "tfidf": {
+        "accuracy": 0.51333,
+        "auc": 0.8064,
+        "false_positives": 0,
+        "false_negatives": 292
+      },
+      "mlp": {
+        "accuracy": 0.54667,
+        "auc": 0.86296,
+        "false_positives": 0,
+        "false_negatives": 272
+      },
+      "cnn": {
+        "accuracy": 0.565,
+        "auc": 0.75831,
+        "false_positives": 4,
+        "false_negatives": 257
+      }
+    },
+    "arxiv_cohere": {
+      "pairs": 300,
+      "excluded_pairs": 0,
+      "human_edits": 30,
+      "machine_edits": 33,
+      "marker_changes": 0,
+      "original": {
+        "strong_human": 0,
+        "strong_machine": 9,
+        "inconclusive": 22,
+        "long_texts": 9,
+        "mean_machine_score": 0.05587,
+        "combined": {
+          "accuracy": 0.52833,
+          "auc": 0.56963,
+          "false_positives": 0,
+          "false_negatives": 283
+        }
+      },
+      "edited": {
+        "strong_human": 0,
+        "strong_machine": 9,
+        "inconclusive": 22,
+        "long_texts": 9,
+        "mean_machine_score": 0.05738,
+        "combined": {
+          "accuracy": 0.52833,
+          "auc": 0.56683,
+          "false_positives": 0,
+          "false_negatives": 283
+        }
+      },
+      "tfidf": {
+        "accuracy": 0.50667,
+        "auc": 0.49822,
+        "false_positives": 0,
+        "false_negatives": 296
+      },
+      "mlp": {
+        "accuracy": 0.52167,
+        "auc": 0.6495,
+        "false_positives": 0,
+        "false_negatives": 287
+      },
+      "cnn": {
+        "accuracy": 0.53,
+        "auc": 0.50992,
+        "false_positives": 4,
+        "false_negatives": 278
+      }
+    }
+  }
+}

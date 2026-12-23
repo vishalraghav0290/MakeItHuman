@@ -70,6 +70,11 @@ class DetectorTests(unittest.TestCase):
         self.assertEqual(metrics.matched_word_count, 3)
         self.assertEqual(metrics.word_count, 10)
 
+    def test_phrase_cannot_bridge_paragraphs(self):
+        blocks = ["We sorted the ten entries and put all the results in order",
+                  "To check the last row, we repeated the calculation."]
+        self.assertEqual(self.detector.score_document(blocks).matched_word_count, 0)
+
 
 if __name__ == "__main__":
     unittest.main()
