@@ -1,0 +1,54 @@
+{
+  "arxiv_chatGPT.jsonl": {
+    "url": "https://raw.githubusercontent.com/mbzuai-nlp/M4/628bf0fcb2e8c6b7ffa71fd1af6be413aced8f7d/data/arxiv_chatGPT.jsonl",
+    "sha256": "8dbea783239002794f931a088cbd2e9db657a06f0dd9fe4a9cce9511126b5823"
+  },
+  "peerread_chatgpt.jsonl": {
+    "url": "https://raw.githubusercontent.com/mbzuai-nlp/M4/628bf0fcb2e8c6b7ffa71fd1af6be413aced8f7d/data/peerread_chatgpt.jsonl",
+    "sha256": "870faf1bee8eab270240ce357bebb45df20d551e9fac1b6f4338080d83b70dc2"
+  },
+  "arxiv_davinci.jsonl": {
+    "url": "https://raw.githubusercontent.com/mbzuai-nlp/M4/628bf0fcb2e8c6b7ffa71fd1af6be413aced8f7d/data/arxiv_davinci.jsonl",
+    "sha256": "6432d46bd550adc5253cde51bf22fa499da40f81b2b774174aa837cc0320d842"
+  },
+  "abstracts.csv": {
+    "url": "https://raw.githubusercontent.com/ahmadrpratama/ai-text-detection-bias/101f982c68d4d25488e80f9ee5127b26b9fa23b0/abstracts.csv",
+    "sha256": "23ea8fd4f9df23bab74e02495d96bdfed22f7b5d4970d80c1adf76dcbba7c293"
+  },
+  "scihra_detect.csv": {
+    "url": "https://huggingface.co/datasets/mithu-ngl/SciHRA-Detect/resolve/0052f668c39a5e0db867672cfd404550a8c4e4aa/scihra_detect.csv",
+    "sha256": "26b4abb5ffd35293e66aa4d27222b5c7ad7299e5982ed05b05a6992b9b578ae5"
+  },
+  "P18.xml": {
+    "url": "https://raw.githubusercontent.com/acl-org/acl-anthology/fe5b0c4502ef107a4d7fc0657a37aa580605c5f2/data/xml/P18.xml",
+    "sha256": "fb18be94e01717caa8efb19fffe294650f542f7bb93ed4f492d575f837f02d72"
+  },
+  "P18-1001.pdf": {
+    "url": "https://aclanthology.org/P18-1001.pdf",
+    "sha256": "69c9556c07ca5b3baaa38f0cd63bde89f8b238830c50e46df578e08db75637f6"
+  },
+  "P18-1002.pdf": {
+    "url": "https://aclanthology.org/P18-1002.pdf",
+    "sha256": "7d30d1b8b0f12fa3b18b67765ef424338ad5d0bc5e6da38c337ce0725a3f2525"
+  },
+  "P18-1003.pdf": {
+    "url": "https://aclanthology.org/P18-1003.pdf",
+    "sha256": "4819b749589742c6c90bdeb60554fbbfa2c7c1f18d3d81825ccb5f77c31c331c"
+  },
+  "P18-1004.pdf": {
+    "url": "https://aclanthology.org/P18-1004.pdf",
+    "sha256": "d98aae084f2eca8c5d30774dc9d0e7a45f391fb67e4e9e355db241cefb71ebca"
+  },
+  "P18-1005.pdf": {
+    "url": "https://aclanthology.org/P18-1005.pdf",
+    "sha256": "c11b2ea732b65c8003391c5800c3e57ed62381bcbe2297b40a4c2b7d6710261f"
+  },
+  "P18-1006.pdf": {
+    "url": "https://aclanthology.org/P18-1006.pdf",
+    "sha256": "df8929bfb4b6105cefb4c137881d6238d25f328a7ca2c77fbd2ffb4f413e4aef"
+  },
+  "arxiv_cohere.jsonl": {
+    "url": "https://raw.githubusercontent.com/mbzuai-nlp/M4/628bf0fcb2e8c6b7ffa71fd1af6be413aced8f7d/data/arxiv_cohere.jsonl",
+    "sha256": "03ca93ab83cf95465f2a083a77084230e43f4aa7c7de783bbfc7ad78c5d59c20"
+  }
+}

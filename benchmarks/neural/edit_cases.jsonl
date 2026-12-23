@@ -1,0 +1,20 @@
+{"source":"We utilise the mean of the last five observations.","expected":"We use the mean of the last five observations."}
+{"source":"In the majority of cases, two readers agreed [3].","expected":"In most cases, two readers agreed [3]."}
+{"source":"The enzyme remained active in the absence of oxygen.","expected":"The enzyme remained active without oxygen."}
+{"source":"We recorded ground motion in the vicinity of the dam.","expected":"We recorded ground motion near the dam."}
+{"source":"Despite the fact that the runs matched, we cannot rule out drift.","expected":"Although the runs matched, we cannot rule out drift."}
+{"source":"We did not make use of the third measurement (Ng, 2019).","expected":"We did not use the third measurement (Ng, 2019)."}
+{"source":"The first pass made use of 14.6% of the available memory.","expected":"The first pass used 14.6% of the available memory."}
+{"source":"The field team returns on an annual basis.","expected":"The field team returns annually."}
+{"source":"In order to compare the series, we utilized the same seed.","expected":"To compare the series, we used the same seed."}
+{"source":"We utilize a mask when reading the results from utilize.py.","expected":"We use a mask when reading the results from utilize.py."}
+{"source":"Please contact utilize@example.org for the raw data.","expected":"Please contact utilize@example.org for the raw data."}
+{"source":"The parser calls utilize(value) before it writes the result.","expected":"The parser calls utilize(value) before it writes the result."}
+{"source":"Every record includes the literal mode=utilize in its last column.","expected":"Every record includes the literal mode=utilize in its last column."}
+{"source":"We use the symbol \\(x = utilize + 2\\) throughout.","expected":"We use the symbol \\(x = utilize + 2\\) throughout."}
+{"source":"The participant wrote “we make use of it” on the card.","expected":"The participant wrote “we make use of it” on the card."}
+{"source":"We measured a 0.03 K difference. It may be noise [11, 14].","expected":"We measured a 0.03 K difference. It may be noise [11, 14]."}
+{"source":"The result was not significant (p = 0.08).","expected":"The result was not significant (p = 0.08)."}
+{"source":"[14] Patel, R. (2021). In order to compare runs. Field Methods.","expected":"[14] Patel, R. (2021). In order to compare runs. Field Methods."}
+{"source":"The API accepts \u0060make use of\u0060 as a search expression.","expected":"The API accepts \u0060make use of\u0060 as a search expression."}
+{"source":"Neither operator could start the second machine.","expected":"Neither operator could start the second machine."}

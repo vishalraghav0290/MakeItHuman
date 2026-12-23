@@ -1,0 +1,30 @@
+{
+  "sklearn": "1.8.0",
+  "train_papers": 2700,
+  "test_papers": 300,
+  "dataset_sha256": "26b4abb5ffd35293e66aa4d27222b5c7ad7299e5982ed05b05a6992b9b578ae5",
+  "seed": 290,
+  "human": {
+    "n": 300,
+    "text_changed": 18,
+    "flagged_before": 1,
+    "flagged_after": 1,
+    "became_flagged": 0,
+    "became_unflagged": 0,
+    "mean_model_score_change_pp": 0.0641,
+    "mean_change_among_edited_pp": 1.0687
+  },
+  "gpt4o": {
+    "n": 300,
+    "text_changed": 33,
+    "flagged_before": 299,
+    "flagged_after": 299,
+    "became_flagged": 0,
+    "became_unflagged": 0,
+    "mean_model_score_change_pp": -0.0521,
+    "mean_change_among_edited_pp": -0.4735
+  },
+  "accuracy_before": 0.99667,
+  "accuracy_after": 0.99667,
+  "auc_before": 0.99987
+}
