@@ -48,6 +48,27 @@ _APPENDIX_HEADING = re.compile(
 )
 
 
+def section_boundary(text: str):
+    if _REFERENCE_HEADING.fullmatch(text.strip()):
+        return "references"
+    if _APPENDIX_HEADING.fullmatch(text.strip()):
+        return "appendix"
+    return None
+
+
+def body_blocks(blocks: Iterable[tuple[str, bool]]):
+    """Use the same reference boundaries when scanning and rewriting documents."""
+    in_references = False
+    for text, editable in blocks:
+        section = section_boundary(text)
+        if section == "references":
+            in_references = True
+        elif section == "appendix":
+            in_references = False
+            editable = False
+        yield text, editable and not in_references
+
+
 def rewrite_blocks(
     blocks: Iterable[tuple[str, bool]],
     detector: AcademicAIDetector,
@@ -56,16 +77,7 @@ def rewrite_blocks(
     progress_callback: Callable[[int, int], None] | None = None,
 ) -> list[HumanizationResult]:
     """Preserve bibliographies and unsupported blocks; keep input order for reconstruction."""
-    tasks = []
-    in_references = False
-    for text, editable in blocks:
-        heading = text.strip()
-        if _REFERENCE_HEADING.fullmatch(heading):
-            in_references = True
-        elif _APPENDIX_HEADING.fullmatch(heading):
-            in_references = False
-            editable = False
-        tasks.append((text, editable and not in_references))
+    tasks = list(body_blocks(blocks))
 
     def rewrite(task: tuple[str, bool]) -> HumanizationResult:
         text, editable = task
