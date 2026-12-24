@@ -29,6 +29,8 @@ app = typer.Typer(
     name="doc-humanizer",
     help="Inspect English prose and revise academic documents locally.",
     add_completion=False,
+    invoke_without_command=True,
+    no_args_is_help=False,
 )
 console = Console()
 HANDLERS = {".pdf": PDFHandler, ".docx": DocxHandler, ".txt": TextHandler}
@@ -245,6 +247,20 @@ def humanize_command(
             border_style="green",
         )
     )
+
+
+@app.callback()
+def launch(ctx: typer.Context) -> None:
+    """Open the guided menu when no command was provided."""
+    if ctx.invoked_subcommand is None:
+        menu()
+
+
+@app.command("menu")
+def menu() -> None:
+    """Choose an action interactively without remembering any options."""
+    from src.menu import run_menu
+    run_menu(console, HANDLERS, compare_command)
 
 
 def main():

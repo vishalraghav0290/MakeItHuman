@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "doc-humanizer"
-version = "0.2.0"
+version = "0.3.0"
 description = "Local prose-style measurements and academic document editing."
 authors = [{ name = "Vishal Raghav" }]
 readme = "README.md"
@@ -17,7 +17,7 @@ dependencies = [
     "python-docx>=1.1.0",
     "python-pptx>=0.6.23",
     "rich>=13.0.0",
-    "pymupdf>=1.24.0",
+    "pymupdf>=1.24.0,<2",
     "httpx>=0.24.0",
     "typer>=0.9.0",
 ]
@@ -27,6 +27,7 @@ benchmark = ["scikit-learn>=1.4", "torch>=2.2"]
 model = ["onnxruntime>=1.19", "tokenizers>=0.21", "huggingface-hub>=1.0"]
 
 [project.scripts]
+makeithuman = "src.cli:main"
 doc-humanizer = "src.cli:main"
 
 [tool.setuptools]

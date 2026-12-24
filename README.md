@@ -4,14 +4,33 @@ MakeItHuman reviews English research writing in Word, PDF and UTF-8 text files. 
 
 For example, “We did not make use of the third measurement (Ng, 2019).” becomes “We did not use the third measurement (Ng, 2019).” The wording changes. The negation and citation stay in place.
 
-## Try it
+## Start with one command
 
-Run these commands in the project directory with Python 3.9 or newer.
+Open a terminal in the downloaded, unzipped project folder and run
 
 ```sh
-python -m venv .venv
-source .venv/bin/activate
-python -m pip install -e .
+python3 start.py
+```
+
+On a Mac, you can also double-click **Start.command** in the folder. On Windows, use `py start.py`. You need Python 3.9 or newer with venv and pip. The first launch installs the app in a private `.makeithuman` folder and needs an internet connection. Later launches reuse that setup until the source or Python version changes.
+
+Press **4** and Enter for an example. Press **1** to review your own document. Drag it into the terminal, paste its path or type **F** for the file picker. Press **S** to save a separate copy beside the original. If `report_revised.docx` exists, the next copy becomes `report_revised_2.docx`.
+
+| Key | What happens |
+| --- | --- |
+| 1 | Review a Word, PDF or UTF-8 text file and preview changes |
+| 2 | Paste text, then type `END` on its own line. Saved copies go in the current folder |
+| 3 | Compare two files without writing either one |
+| 4 | Try a short example without bringing a file |
+| Q | Quit from the main menu |
+
+At the save prompt, press Enter to leave without writing a copy. The file picker needs a desktop environment. Paths work in a text-only terminal.
+
+## Command-line options
+
+If you already have the package installed, `makeithuman` or `doc-humanizer` opens the menu. You can also pass commands directly to `python3 start.py` or use the installed command as shown below.
+
+```sh
 doc-humanizer scan paper.docx --suggestions
 doc-humanizer humanize paper.docx -o revised.docx
 doc-humanizer compare paper.docx revised.docx
