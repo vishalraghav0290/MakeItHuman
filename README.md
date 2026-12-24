@@ -14,12 +14,14 @@ source .venv/bin/activate
 python -m pip install -e .
 doc-humanizer scan paper.docx --suggestions
 doc-humanizer humanize paper.docx -o revised.docx
+doc-humanizer compare paper.docx revised.docx
 doc-humanizer scan abstract.txt --neural
 ```
 
 - **Scan** counts words covered by a fixed phrase list. `--suggestions` shows the wording changes you could make without writing a file.
 - **Humanize** tries short, deterministic substitutions. It skips many complex Word runs and PDF blocks to protect the layout. Compare the saved document with the source. A preview can include suggestions that cannot safely fit in the file.
-- **Neural** adds two bundled models and a combined score to either command. The models compare your wording with English abstract examples. They never choose which edits to apply.
+- **Compare** checks two files locally, including drafts from another editor. It flags changes to numerical values, citations, quotations, negation, direction and uncertainty. It also highlights reordered values. These cues are a starting point for a manual review.
+- **Neural** adds two bundled models and a combined score to any command. The models compare your wording with English abstract examples. They never choose which edits to apply.
 
 Use selectable text in PDFs. Image-only pages need OCR. The text reader keeps the original line endings and UTF-8 byte order mark. Blank lines separate paragraphs. Standalone bibliography headings start a protected section.
 
@@ -31,11 +33,15 @@ The bundled model correctly separated 1,171 of 1,176 eligible texts on two famil
 
 [Read the experiments, error counts, research sources and reproduction steps](benchmarks/neural/README.md)
 
+[Read the latest checks against Humanize AI, QuillBot and Scribbr](benchmarks/reliability/README.md)
+
 ## Check a change
 
 ```sh
 python -m unittest discover -s tests
 python -m benchmarks.neural.edits
+python -m benchmarks.reliability.check
+python -m benchmarks.reliability.cli_check
 python -m benchmarks.neural.smoke
 python -m src.evaluation benchmarks/examples.jsonl
 ```
