@@ -55,15 +55,15 @@ TOKENS = re.compile(
     # Consume the whole identifier before a word inside it can match.
     r"|(?<![\w.+%-])[\w.+%-]+@[\w.-]+\.\w+|\b\w+(?:\.[\w-]+)+"
     r"|\\[a-zA-Z]+|\\\(.*?(?:\\\)|\Z)|\\\[.*?(?:\\\]|\Z)"
-    r"|\b\w+=[^\s,;]+|\b\w+(?=\()"
+    r"|\b\w+=[^\s,;]+|\b\w+(?=[ \t]*\()"
     r"|`{3}.*?(?:`{3}|\Z)|`[^`]*(?:`|\Z)"
     r"|\$\$.*?(?:\$\$|\Z)|(?<!\\)\$(?:\\.|[^$])*(?:\$|\Z)"
     r'|"[^"]*(?:"|\Z)|“[^”]*(?:”|\Z)|«[^»]*(?:»|\Z)'
     r"|‘.*?(?:’(?!\w)|\Z)|(?<!\w)'.*?(?:'(?!\w)|\Z)"
     r")|(?P<open>[(\[{])|(?P<close>[)\]}])"
-    r"|(?P<phrase>(?<![\w'’/@\\=-])(?:"
+    r"|(?P<phrase>(?<!::)(?<![\w'’/@#%+\\=-])(?:"
     + "|".join(r"[ \t]+".join(map(re.escape, phrase.split())) for phrase in PLAIN_FORMS)
-    + r")(?![\w'’/@\\=-]|\.\w))",
+    + r")(?![\w'’/@#%+\\=-]|\.\w|::))",
     re.IGNORECASE | re.DOTALL,
 )
 REFERENCE_ENTRY = re.compile(r"^\s*(?:\[\d+\]\s+|(?:\d+\.\s+)?[\w’'-]+,\s+[A-Z]\.)")
@@ -92,7 +92,11 @@ def _find_edits(text: str) -> list[tuple[int, int, str]]:
             # Mixed case, title case and capitalized identifiers can be names.
             if not (original.islower() or original[1:].islower()):
                 continue
-            replacement = PLAIN_FORMS[" ".join(original.lower().split())]
+            # Unicode re.IGNORECASE also matches dotted/dotless I, long s and
+            # Kelvin signs. Only apply the exact English rules in the table.
+            replacement = PLAIN_FORMS.get(" ".join(original.lower().split()))
+            if replacement is None or not original.isascii():
+                continue
             if original[0].isupper():
                 replacement = replacement.capitalize()
             edits.append((token.start(), token.end(), replacement))

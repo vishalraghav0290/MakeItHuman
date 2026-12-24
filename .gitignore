@@ -47,3 +47,6 @@ hc3-model/
 
 __pycache__/
 *.py[cod]
+
+# Isolated environment created by start.py
+.makeithuman/

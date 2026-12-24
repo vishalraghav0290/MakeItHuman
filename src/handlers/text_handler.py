@@ -3,8 +3,24 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from src.handlers.base import rewrite_blocks, section_boundary
+from src.handlers.base import _FENCE, rewrite_blocks, section_boundary
 from src.humanizer import AcademicHumanizer
+
+
+def split_parts(text):
+    parts = []
+    pending = []
+    for line in text.splitlines(keepends=True):
+        if not line.strip() or section_boundary(line) or _FENCE.match(line):
+            if pending:
+                parts.append("".join(pending))
+                pending.clear()
+            parts.append(line)
+        else:
+            pending.append(line)
+    if pending:
+        parts.append("".join(pending))
+    return parts
 
 
 class TextHandler:
@@ -17,19 +33,7 @@ class TextHandler:
         # Preserve a BOM, if present, and keep the exact separator bytes.
         data = path.read_bytes()
         text = data.decode("utf-8-sig")
-        parts = []
-        pending = []
-        for line in text.splitlines(keepends=True):
-            if not line.strip() or section_boundary(line):
-                if pending:
-                    parts.append("".join(pending))
-                    pending.clear()
-                parts.append(line)
-            else:
-                pending.append(line)
-        if pending:
-            parts.append("".join(pending))
-        return data.startswith(b"\xef\xbb\xbf"), parts
+        return data.startswith(b"\xef\xbb\xbf"), split_parts(text)
 
     def extract_blocks(self, input_path):
         _, parts = self._parts(input_path)

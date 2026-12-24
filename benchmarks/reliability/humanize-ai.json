@@ -1,0 +1,52 @@
+{
+  "words": 150,
+  "sha256": "ce012852874f5a2f4df92d4f3ab8b71650b493cb9bf96026f095d1e200442287",
+  "hc3_score": 0.9777501225471497,
+  "abstract_model_score": 2.0861922824624458e-07,
+  "marker_changes": {
+    "numbers": {
+      "removed": [],
+      "added": [
+        "1",
+        "6",
+        "9",
+        "9"
+      ]
+    }
+  },
+  "claim_checks": {
+    "negation": {
+      "source": [
+        "not"
+      ],
+      "rewrite": [
+        "not",
+        "not",
+        "not"
+      ]
+    },
+    "direction": {
+      "source": [
+        "early",
+        "late",
+        "early"
+      ],
+      "rewrite": [
+        "late",
+        "early",
+        "late",
+        "late",
+        "late",
+        "late",
+        "late"
+      ]
+    },
+    "uncertainty": {
+      "source": [
+        "could",
+        "could"
+      ],
+      "rewrite": []
+    }
+  }
+}

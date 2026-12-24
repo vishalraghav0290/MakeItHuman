@@ -12,6 +12,8 @@ from statistics import mean
 
 from src.detector import AcademicAIDetector
 from src.humanizer import AcademicHumanizer
+from src.handlers.base import body_blocks
+from src.handlers.text_handler import split_parts
 
 
 # Surface checks flag changes worth reviewing. They cannot check meaning or attribution.
@@ -20,6 +22,31 @@ MARKERS = {
     "citations": re.compile(r"\[\s*\d+(?:\s*[,;–—-]\s*\d+)*\s*\]|\([^()\n]*\b(?:19|20)\d{2}[a-z]?\b[^()\n]*\)"),
     "quotations": re.compile(r'"[^"\n]+"|“[^”\n]+”'),
 }
+# These signals prompt a manual check. A synonym can trigger a warning, and
+# a clean result cannot establish semantic equivalence.
+CLAIM_WORDS = {
+    "negation": re.compile(r"\b(?:not|no|never|neither|nor|cannot)\b|n['’]t\b", re.I),
+    "direction": re.compile(
+        r"\b(?:early|late|before|after|more|less|higher|lower|above|below|"
+        r"increas(?:e|ed|es|ing)|decreas(?:e|ed|es|ing)|positive|negative)\b", re.I),
+    "uncertainty": re.compile(r"\b(?:may|might|could|must|possibly|perhaps|probably)\b", re.I),
+}
+
+
+def claim_changes(source, rewrite):
+    """Show changed cue sequences, including swaps missed by unordered counts."""
+    result = {}
+    for kind, pattern in CLAIM_WORDS.items():
+        before, after = ([x.casefold() for x in pattern.findall(t)] for t in (source, rewrite))
+        if before != after:
+            result[kind] = {"source": before, "rewrite": after}
+    for kind, pattern in MARKERS.items():
+        before, after = pattern.findall(source), pattern.findall(rewrite)
+        if before != after and Counter(before) == Counter(after):
+            result[kind + "_order"] = {"source": before, "rewrite": after}
+    return result
+
+
 STAGES = ("source", "rewrite")
 
 
@@ -45,7 +72,8 @@ def _string(row, key):
 
 
 def _draft(text, detector):
-    blocks = re.split(r"\n\s*\n", text)
+    blocks = [t for t, keep in body_blocks((part, True) for part in split_parts(text))
+              if keep and t.strip()]
     metrics = detector.score_document(blocks)
     return {
         "text": text,
@@ -55,10 +83,9 @@ def _draft(text, detector):
 
 
 def _rewritten(source, rewriter):
-    # Retain blank-line separators so a text hash identifies the actual output.
-    parts = re.split(r"(\n\s*\n)", source)
-    return "".join(rewriter.humanize(part) if i % 2 == 0 and part.strip() else part
-                   for i, part in enumerate(parts))
+    # Use the same paragraph, fence and bibliography rules as the text handler.
+    parts = body_blocks((part, True) for part in split_parts(source))
+    return "".join(rewriter.humanize(t) if keep and t.strip() else t for t, keep in parts)
 
 
 def _integrity(source, rewrite):
@@ -145,6 +172,7 @@ def evaluate_cases(cases_path, external_path=None, *, detector=None, rewriter=No
             "id": case_id, "rewrite_origin": origin,
             "source": {**before, "external": []}, "rewrite": {**after, "external": []},
             "changed": source != rewrite, "marker_changes": _integrity(source, rewrite),
+            "claim_checks": claim_changes(source, rewrite),
         }
     if not cases:
         raise ValueError("expected at least one case")
@@ -155,6 +183,7 @@ def evaluate_cases(cases_path, external_path=None, *, detector=None, rewriter=No
         "cases": list(cases.values()), "local_style_points": local,
         "changed_cases": sum(c["changed"] for c in cases.values()),
         "cases_with_marker_changes": sum(bool(c["marker_changes"]) for c in cases.values()),
+        "cases_with_claim_checks": sum(bool(c["claim_checks"]) for c in cases.values()),
         "external_scores": external,
     }
 

@@ -56,10 +56,28 @@ def section_boundary(text: str):
     return None
 
 
+_FENCE = re.compile(r"^[ \t]*(?P<run>`{3,}|~{3,})(?P<tail>.*)$")
+
+
 def body_blocks(blocks: Iterable[tuple[str, bool]]):
-    """Use the same reference boundaries when scanning and rewriting documents."""
+    """Share code and reference boundaries across preview, scoring and saving."""
     in_references = False
+    fence = None
     for text, editable in blocks:
+        protected = fence is not None
+        for line in text.splitlines():
+            match = _FENCE.match(line)
+            if not match:
+                continue
+            protected = True
+            run = match["run"]
+            if fence is None:
+                fence = run
+            elif run.startswith(fence) and not match["tail"].strip():
+                fence = None
+        if protected:
+            yield text, False
+            continue
         section = section_boundary(text)
         if section == "references":
             in_references = True

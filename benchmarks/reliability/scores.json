@@ -1,0 +1,46 @@
+{
+  "marker_changes": {},
+  "claim_checks": {},
+  "source": {
+    "sha256": "47505d031ea5d9e8a79aaa0f82a6fb31b0f7a7f2657d1bc7a0151dc810242343",
+    "words": 120,
+    "phrase_coverage": 2.5,
+    "abstract_model_score": 2.1428959181521767e-07,
+    "hc3_score": 0.9719986915588379
+  },
+  "rewrite": {
+    "sha256": "0d00f1726d23d5434d3a3d4e71eb1e49f06d058dd6511e6332b573b5e6912fdd",
+    "words": 113,
+    "phrase_coverage": 0.0,
+    "abstract_model_score": 3.301567428594423e-07,
+    "hc3_score": 0.9812303781509399
+  },
+  "saved_observations": [
+    {
+      "detector": "QuillBot",
+      "version": "public web 2026-12-24, model undisclosed",
+      "metric": "AI-generated",
+      "scale": "percent",
+      "total_cases": 1,
+      "source_scored": 1,
+      "rewrite_scored": 1,
+      "paired_cases": 1,
+      "paired_source_mean": 0,
+      "paired_rewrite_mean": 0,
+      "paired_mean_change": 0
+    },
+    {
+      "detector": "Scribbr",
+      "version": "public web 2026-12-24, model undisclosed",
+      "metric": "AI-generated",
+      "scale": "percent",
+      "total_cases": 1,
+      "source_scored": 1,
+      "rewrite_scored": 1,
+      "paired_cases": 1,
+      "paired_source_mean": 0,
+      "paired_rewrite_mean": 0,
+      "paired_mean_change": 0
+    }
+  ]
+}
