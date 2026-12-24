@@ -127,6 +127,53 @@ def scan_command(
         console.print(f"{count} suggested blocks. Check the wording and layout before applying edits.")
 
 
+@app.command("compare")
+def compare_command(
+    source: Annotated[Path, typer.Argument(help="Original text, Word document or PDF.")],
+    revision: Annotated[Path, typer.Argument(help="A revision from any editor.")],
+    neural: Annotated[bool, typer.Option("--neural", help="Compare offline abstract scores.")] = False,
+) -> None:
+    """Review two drafts locally. Neither file is modified."""
+    from src.evaluation import _integrity, claim_changes
+
+    detector = AcademicAIDetector()
+    drafts = []
+    for path in (source, revision):
+        ext, _ = _validate_paths(path)
+        try:
+            blocks = HANDLERS[ext](detector).extract_blocks(path)
+        except UnicodeDecodeError as exc:
+            raise typer.BadParameter("Save plain text as UTF-8 and try again.") from exc
+        if not any(t.strip() for t in blocks):
+            raise typer.BadParameter(f"No readable text in {path.name}. Check whether OCR is needed.")
+        drafts.append((_document_metrics(detector, blocks), blocks))
+    # Keep raw blocks for evidence checks, even if a heading or reference was
+    # excluded from model scoring. Ignore extraction-only line wrapping.
+    left, right = (" ".join(" ".join(blocks).split()) for _, blocks in drafts)
+    table = Table(title="Draft comparison")
+    table.add_column("Metric")
+    table.add_column("Original", justify="right")
+    table.add_column("Revision", justify="right")
+    table.add_row("Words (all blocks)", str(len(left.split())), str(len(right.split())))
+    table.add_row("Phrase coverage", *[f"{metrics.style_score:.1f}%" if metrics.has_prose else "N/A"
+                                      for metrics, _ in drafts])
+    if neural:
+        _neural_report(table, *(metrics.text for metrics, _ in drafts))
+    console.print(table)
+    warnings = {**_integrity(left, right), **claim_changes(left, right)}
+    if warnings:
+        for key, details in warnings.items():
+            console.print("Review " + key.replace("_", " "), style="yellow")
+            for label, values in details.items():
+                preview = ", ".join(values[:8]) or "none"
+                if len(values) > 8:
+                    preview += f" … ({len(values)} total)"
+                console.print(f"  {label.capitalize()}  {preview}", markup=False, highlight=False)
+    else:
+        console.print("No tracked markers changed.")
+    console.print("Check the meaning manually. These checks can miss changes or flag valid paraphrases.")
+
+
 @app.command("humanize")
 def humanize_command(
     input_path: Annotated[Path, typer.Argument(help="Input .pdf, .docx or UTF-8 .txt file.")],
